@@ -108,7 +108,7 @@ html[lang=en] .playbig{letter-spacing:.1cqw}
 <main class="wrap">
   <div class="langbar" id="langbar" role="group"><button data-l="tc">繁</button><button data-l="sc">简</button><button data-l="en">EN</button></div>
   <section class="cover">
-    <img id="coverImg" src="cover.jpg" alt="">
+    <img id="coverImg" src="cover-v2.jpg" alt="">
     <div class="cta">
       <button class="playbig" id="bigPlay">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><span data-k="play"></span>
@@ -313,7 +313,7 @@ $("timerBtn").onclick=function(){$("chips").classList.toggle("show")};
 function chipTx(){[].forEach.call($("chips").children,function(b){var m=b.getAttribute("data-m");b.textContent=m==="0"?L("t_off"):m==="end"?L("t_end"):L("t_min",m)})}
 
 /* ---------- 語言套用 ---------- */
-var COVER={tc:"cover.jpg",sc:"cover-sc.jpg",en:"cover-en.jpg"};
+var COVER={tc:"cover-v2.jpg",sc:"cover-sc-v2.jpg",en:"cover-en-v2.jpg"};
 var ARIA={prev:"prev",next:"next",pp:"pp",seek:"seek",mode:"mode",timer:"timer",fsm:"fsm",fsp:"fsp"};
 function applyLang(){
   document.documentElement.lang=lang==="tc"?"zh-Hant":lang==="sc"?"zh-Hans":"en";
