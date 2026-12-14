@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>以馬內利・聖誕音樂祝福卡</title>
+<meta property="og:title" content="以馬內利・聖誕音樂祝福卡">
+<meta property="og:image" content="card-tc-v1.jpg">
+<meta name="theme-color" content="#0c2f22">
+<style>
+html,body{margin:0;background:#071a13;min-height:100%}
+.w{position:relative;max-width:520px;margin:0 auto}
+.w img{display:block;width:100%;height:auto}
+a.box{position:absolute;left:9.6%;width:82.6%;top:85.9%;height:9.4%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;color:#5a2a05;container-type:inline-size}
+.b{background:linear-gradient(#d83a35,#9d1512);color:#fff3cf;border:2px solid #f6d98f;border-radius:99px;padding:.3em 1.2em;font:700 4.4vw/1.4 sans-serif;font-size:min(4.4vw,23px)}
+.u{margin-top:1.2vw;font:700 min(2.7vw,14px) "DejaVu Sans",Arial,sans-serif;text-decoration:underline}
+.l{max-width:520px;margin:0 auto;display:flex;gap:10px;justify-content:center;padding:10px}
+.l a{color:#f6d98f;border:1px solid #c8963a;border-radius:99px;padding:6px 18px;text-decoration:none;font:15px sans-serif}
+.l a.on{background:#9d1512;color:#fff}
+</style></head><body>
+<div class="l" id="l"><a data-l="tc">繁</a><a data-l="sc">简</a><a data-l="en">EN</a></div>
+<div class="w"><img id="im" src="card-tc-v1.jpg" alt="">
+<a class="box" href="./" id="bx"><span class="b" id="bt">▶ 點擊播放詩歌</span><span class="u">spch321-sudo.github.io/321Cristmassong</span></a></div>
+<script>
+var T={tc:"▶ 點擊播放詩歌",sc:"▶ 点击播放诗歌",en:"▶ Tap to Play"};
+function set(l){document.getElementById("im").src="card-"+l+"-v1.jpg";document.getElementById("bt").textContent=T[l];
+ document.documentElement.lang=l=="en"?"en":(l=="sc"?"zh-Hans":"zh-Hant");
+ var a=document.querySelectorAll("#l a");for(var i=0;i<a.length;i++){a[i].className=a[i].getAttribute("data-l")==l?"on":""}
+ try{localStorage.setItem("lang",l)}catch(e){}}
+var q=(location.search.match(/[?&]l=(tc|sc|en)/)||[])[1];
+var s="";try{s=localStorage.getItem("lang")||""}catch(e){}
+var n=((navigator.language||"")+"").toLowerCase();
+var d=q||(s=="tc"||s=="sc"||s=="en"?s:(n.indexOf("zh-cn")==0||n.indexOf("zh-sg")==0||n=="zh"?"sc":(n.indexOf("zh")==0?"tc":"en")));
+var b=document.querySelectorAll("#l a");
+for(var i=0;i<b.length;i++){b[i].onclick=function(){set(this.getAttribute("data-l"))}}
+set(d);
+</script></body></html>
