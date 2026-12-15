@@ -144,6 +144,7 @@ html[lang=en] .playbig{letter-spacing:.1cqw}
       <div class="r"><button id="fsM" data-a="fsm">A−</button><button id="fsP" data-a="fsp">A+</button><button id="foTog" aria-pressed="true"></button><button id="calBtn"></button><button id="lyTog" aria-expanded="true"></button></div>
     </div>
     <div class="sync" id="sync"><span data-k="sync"></span><button id="offM" data-k="early"></button><span id="offV">0.0</span><button id="offP" data-k="late"></button></div>
+    <div id="calRow" style="text-align:center;margin:4px 0 8px"><button id="calCopy2" style="border:1px solid rgba(246,217,143,.4);background:none;border-radius:99px;height:30px;padding:0 14px;font-size:13px;color:#f6d98f;white-space:nowrap"></button><textarea id="calTx2" readonly style="display:none;width:100%;height:80px;margin-top:6px;font-size:11px"></textarea></div>
     <div class="follow" id="follow"></div>
 
     <div class="allrow"><button id="allLy"></button></div>
@@ -256,7 +257,7 @@ var CAL={tc:{b:"校準歌詞時間",tap:"▶ 這一句開始唱了",msg:"請聽�
  en:{b:"Calibrate",tap:"▶ This line starts now",msg:"Listen, and tap the big button when each line starts. Line {n} / {m}",undo:"Back one",exit:"Exit",reset:"Clear this song",copy:"Copy all data",done:"This song is calibrated and saved",on:"Calibrated"}};
 var calOn=false,calN=0,calT=[];
 function C(k){return CAL[lang][k]}
-function calTx(){$("calBtn").textContent=lsGet("cal"+i,"")?C("on")+" ✓":C("b");$("calTap").textContent=C("tap");$("calUndo").textContent=C("undo");$("calExit").textContent=C("exit");$("calReset").textContent=C("reset");$("calCopy").textContent=C("copy");
+function calTx(){$("calBtn").textContent=lsGet("cal"+i,"")?C("on")+" ✓":C("b");$("calTap").textContent=C("tap");$("calUndo").textContent=C("undo");$("calExit").textContent=C("exit");$("calReset").textContent=C("reset");$("calCopy").textContent=C("copy");$("calCopy2").textContent=C("copy");
   if(calOn)$("calMsg").textContent=C("msg").replace("{n}",Math.min(calN+1,fl.length)).replace("{m}",fl.length)}
 function calShow(n){var els=$("follow").querySelectorAll(".ln");for(var k=0;k<els.length;k++)els[k].className="ln"+(k<n?" past":k===n?" cur":"");if(els[n])centerLine(els[n]);calTx()}
 $("calBtn").onclick=function(){if(!fl.length)return;calOn=true;calN=0;calT=[];autoScroll=true;$("calP").style.display="block";$("calTx").style.display="none";au.currentTime=0;var p=au.play();if(p&&p.catch)p.catch(function(){});calShow(0)};
@@ -266,7 +267,9 @@ $("calTap").onclick=function(){if(!calOn)return;calT[calN]=Math.max(0,Math.round
 $("calUndo").onclick=function(){if(calOn&&calN>0){calN--;calT.length=calN;calShow(calN)}};
 $("calExit").onclick=function(){calOn=false;$("calP").style.display="none";curLn=-1;calTx();updLine()};
 $("calReset").onclick=function(){try{localStorage.removeItem("cal"+i)}catch(e){}calOn=false;$("calP").style.display="none";buildFollow();calTx()};
-$("calCopy").onclick=function(){var o={};for(var k=0;k<FILES.length;k++){var v=lsGet("cal"+k,"");if(v)o[k+1]=JSON.parse(v)}var txt=JSON.stringify(o);var t=$("calTx");t.style.display="block";t.value=txt;t.focus();t.select();try{if(navigator.clipboard)navigator.clipboard.writeText(txt)}catch(e){}};
+function calCopyAll(tx){var o={};for(var k=0;k<FILES.length;k++){var v=lsGet("cal"+k,"");if(v)o[k+1]=JSON.parse(v)}var txt=JSON.stringify(o);var t=$(tx);t.style.display="block";t.value=txt;t.focus();t.select();try{if(navigator.clipboard){var pr=navigator.clipboard.writeText(txt);if(pr&&pr.catch)pr.catch(function(){})}}catch(e){}}
+$("calCopy").onclick=function(){calCopyAll("calTx")};
+$("calCopy2").onclick=function(){calCopyAll("calTx2")};
 function pauseAS(){autoScroll=false;_sa++;clearTimeout(window._as);window._as=setTimeout(function(){autoScroll=true},4000)}
 ["touchstart","wheel"].forEach(function(ev){document.addEventListener(ev,pauseAS,{passive:true})});
 function lyTogTx(){var h=$("follow").classList.contains("hide");$("lyTog").textContent=h?L("expand"):L("collapse");$("lyTog").setAttribute("aria-expanded",h?"false":"true")}
