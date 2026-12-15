@@ -60,7 +60,7 @@ h1{font-size:20px;text-align:center;color:var(--gold);margin:22px 0 4px;letter-s
 .lyhead b{white-space:nowrap;font-weight:400;font-size:14px;color:var(--gold);letter-spacing:2px}
 .lyhead .r{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .lyhead button{white-space:nowrap;border:1px solid rgba(246,217,143,.4);background:none;border-radius:99px;min-width:34px;height:30px;padding:0 10px;font-size:13px;color:var(--gold)}
-.follow{max-height:52vh;overflow-y:auto;padding:6px 4px 14px;scroll-behavior:auto;-webkit-overflow-scrolling:touch;text-align:center;mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent)}
+.follow{position:relative;max-height:56vh;overflow-y:auto;padding:6px 4px 14px;scroll-behavior:auto;-webkit-overflow-scrolling:touch;text-align:center;mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent)}
 .follow.hide{display:none}
 .lyhead button#foTog.on{background:var(--red,#9d1512);color:#fff;border-color:#f6d98f}
 .follow h4{margin:14px 0 2px;font-size:11.5px;font-weight:400;letter-spacing:3px;color:var(--gold2)}
@@ -141,7 +141,7 @@ html[lang=en] .playbig{letter-spacing:.1cqw}
     </div>
 
     <div class="lyhead"><b data-k="follow"></b>
-      <div class="r"><button id="fsM" data-a="fsm">A−</button><button id="fsP" data-a="fsp">A+</button><button id="foTog" aria-pressed="true"></button><button id="lyTog" aria-expanded="true"></button></div>
+      <div class="r"><button id="fsM" data-a="fsm">A−</button><button id="fsP" data-a="fsp">A+</button><button id="foTog" aria-pressed="true"></button><button id="calBtn"></button><button id="lyTog" aria-expanded="true"></button></div>
     </div>
     <div class="sync" id="sync"><span data-k="sync"></span><button id="offM" data-k="early"></button><span id="offV">0.0</span><button id="offP" data-k="late"></button></div>
     <div class="follow" id="follow"></div>
@@ -164,9 +164,14 @@ html[lang=en] .playbig{letter-spacing:.1cqw}
 </main>
 <div class="toast" id="toast"></div>
 
-<script src="lyrics.js"></script>
-<script src="lyricsync.js"></script>
-<script src="i18n.js"></script>
+<div id="calP" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(7,26,19,.96);border-top:2px solid #e0b45a;padding:12px 14px calc(12px + env(safe-area-inset-bottom));text-align:center;color:#f6d98f;font-size:15px">
+<div id="calMsg" style="margin-bottom:8px"></div>
+<button id="calTap" style="width:100%;height:68px;border-radius:18px;border:2px solid #f6d98f;background:linear-gradient(#d83a35,#9d1512);color:#fff3cf;font:700 22px sans-serif"></button>
+<div style="display:flex;gap:8px;margin-top:8px;justify-content:center;flex-wrap:wrap"><button id="calUndo"></button><button id="calExit"></button><button id="calReset"></button><button id="calCopy"></button></div>
+<textarea id="calTx" readonly style="display:none;width:100%;height:70px;margin-top:8px;font-size:11px"></textarea></div>
+<script src="lyrics.js?v=20261215c"></script>
+<script src="lyricsync.js?v=20261215c"></script>
+<script src="i18n.js?v=20261215c"></script>
 <script>
 var FILES=["01","02","03","04","05","06","07","08","09","10"];
 var $=function(id){return document.getElementById(id)};
@@ -215,30 +220,57 @@ function buildFollow(){
   secs(i).forEach(function(sc){
     h+='<h4>'+sc.label+'</h4>';
     sc.lines.forEach(function(x,j){fl.push(ts[sc.idx][j]);h+='<button class="ln" data-i="'+idx+'"><span class="zh">'+x.t+'</span>'+(x.e?'<span class="en">'+x.e+'</span>':'')+'</button>';idx++})});
-  $("follow").innerHTML=h;curLn=-1;$("offV").textContent=offOf(i).toFixed(1);
+  var cal=lsGet("cal"+i,"");$("follow").innerHTML=h;if(cal){try{var ca=JSON.parse(cal);if(ca.length===fl.length)fl=ca}catch(e){}}curLn=-1;$("offV").textContent=offOf(i).toFixed(1);
   [].forEach.call($("follow").querySelectorAll(".ln"),function(b){b.onclick=function(){var n=+b.getAttribute("data-i");au.currentTime=Math.max(0,fl[n]+offOf(i)-0.2);if(au.paused){var p=au.play();if(p&&p.catch)p.catch(function(){})}}});
   $("follow").scrollTop=0;
 }
 function updLine(){
-  if(!fl.length)return;if(!followOn){if(curLn!==-2){curLn=-2;var q=$("follow").querySelectorAll(".ln");for(var z=0;z<q.length;z++)q[z].className="ln"}return}var t=au.currentTime-offOf(i)+0.12,n=-1;
+  if(!fl.length)return;var t=au.currentTime-offOf(i)+0.12,n=-1;
   for(var k=0;k<fl.length;k++){if(fl[k]<=t)n=k;else break}
   if(n===curLn)return;curLn=n;
   var els=$("follow").querySelectorAll(".ln");
-  for(var k=0;k<els.length;k++)els[k].className="ln"+(k<n?" past":k===n?" cur":"");
-  if(n>=0&&autoScroll&&!$("follow").classList.contains("hide")){var el=els[n],f=$("follow"),rel=el.offsetTop-f.scrollTop,ch=f.clientHeight;if(rel+el.clientHeight>ch*0.7||rel<ch*0.1||n===0){slowScroll(f,Math.max(0,el.offsetTop-ch*0.2))}}
+  for(var k=0;k<els.length;k++)els[k].className=followOn?"ln"+(k<n?" past":k===n?" cur":""):"ln";
+  if(n>=0&&autoScroll&&!$("follow").classList.contains("hide"))centerLine(els[n])
 }
+function centerLine(el){
+  var f=$("follow"),fr=f.getBoundingClientRect(),er=el.getBoundingClientRect();
+  var top=er.top-fr.top+f.scrollTop,mid=top+er.height/2;
+  var ti=Math.max(0,Math.min(f.scrollHeight-f.clientHeight,mid-f.clientHeight/2));
+  var yAfter=fr.top+(mid-ti),dy=yAfter-window.innerHeight/2;
+  var tp=Math.max(0,(window.pageYOffset||document.documentElement.scrollTop||0)+dy);
+  glide(f,ti,tp)
+}
+var _sa=0;
+function glide(f,ti,tp){var fi=f.scrollTop,fp=window.pageYOffset||document.documentElement.scrollTop||0;if(Math.abs(ti-fi)<2&&Math.abs(tp-fp)<2)return;
+  var t0=0,id=++_sa,dur=650;
+  function st(ts){if(id!==_sa)return;if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/dur);p=1-Math.pow(1-p,3);f.scrollTop=fi+(ti-fi)*p;window.scrollTo(0,fp+(tp-fp)*p);if(p<1)requestAnimationFrame(st)}
+  requestAnimationFrame(st)}
 var followOn=lsGet("fo","1")!=="0";
 var FO={tc:["跟唱：開","跟唱：關"],sc:["跟唱：开","跟唱：关"],en:["Follow: On","Follow: Off"]};
-function foTx(){var b=$("foTog");b.textContent=FO[lang][followOn?0:1];b.setAttribute("aria-pressed",followOn?"true":"false");b.className=followOn?"on":"";$("sync").style.display=(followOn&&!$("follow").classList.contains("hide"))?"":"none"}
+function foTx(){var b=$("foTog");b.textContent=FO[lang][followOn?0:1];b.setAttribute("aria-pressed",followOn?"true":"false");b.className=followOn?"on":"";$("sync").style.display=$("follow").classList.contains("hide")?"none":""}
 $("foTog").onclick=function(){followOn=!followOn;lsSet("fo",followOn?"1":"0");foTx();curLn=-1;autoScroll=true;updLine()};
-var _sa=0;
-function slowScroll(f,to){var from=f.scrollTop,d=to-from;if(Math.abs(d)<2)return;var t0=0,id=++_sa,dur=Math.min(1100,500+Math.abs(d)*1.5);
-  function st(ts){if(id!==_sa)return;if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/dur);p=1-Math.pow(1-p,3);f.scrollTop=from+d*p;if(p<1)requestAnimationFrame(st)}
-  requestAnimationFrame(st)}
 (function(){function tick(){if(!au.paused&&!au.ended)updLine();requestAnimationFrame(tick)}requestAnimationFrame(tick)})();
-$("follow").addEventListener("touchstart",function(){autoScroll=false;_sa++;clearTimeout(window._as);window._as=setTimeout(function(){autoScroll=true},4000)},{passive:true});
+
+var CAL={tc:{b:"校準歌詞時間",tap:"▶ 這一句開始唱了",msg:"請聽歌，每唱到下一句開始，就按下面大按鈕。第 {n} / {m} 句",undo:"退回一句",exit:"離開",reset:"清除本首校準",copy:"複製全部校準資料",done:"本首已校準完成並儲存",on:"已校準"},
+ sc:{b:"校准歌词时间",tap:"▶ 这一句开始唱了",msg:"请听歌，每唱到下一句开始，就按下面大按钮。第 {n} / {m} 句",undo:"退回一句",exit:"离开",reset:"清除本首校准",copy:"复制全部校准数据",done:"本首已校准完成并保存",on:"已校准"},
+ en:{b:"Calibrate",tap:"▶ This line starts now",msg:"Listen, and tap the big button when each line starts. Line {n} / {m}",undo:"Back one",exit:"Exit",reset:"Clear this song",copy:"Copy all data",done:"This song is calibrated and saved",on:"Calibrated"}};
+var calOn=false,calN=0,calT=[];
+function C(k){return CAL[lang][k]}
+function calTx(){$("calBtn").textContent=lsGet("cal"+i,"")?C("on")+" ✓":C("b");$("calTap").textContent=C("tap");$("calUndo").textContent=C("undo");$("calExit").textContent=C("exit");$("calReset").textContent=C("reset");$("calCopy").textContent=C("copy");
+  if(calOn)$("calMsg").textContent=C("msg").replace("{n}",Math.min(calN+1,fl.length)).replace("{m}",fl.length)}
+function calShow(n){var els=$("follow").querySelectorAll(".ln");for(var k=0;k<els.length;k++)els[k].className="ln"+(k<n?" past":k===n?" cur":"");if(els[n])centerLine(els[n]);calTx()}
+$("calBtn").onclick=function(){if(!fl.length)return;calOn=true;calN=0;calT=[];autoScroll=true;$("calP").style.display="block";$("calTx").style.display="none";au.currentTime=0;var p=au.play();if(p&&p.catch)p.catch(function(){});calShow(0)};
+$("calTap").onclick=function(){if(!calOn)return;calT[calN]=Math.max(0,Math.round((au.currentTime-0.15)*10)/10);calN++;
+  if(calN>=fl.length){calOn=false;lsSet("off"+i,0);lsSet("cal"+i,JSON.stringify(calT));$("calP").style.display="none";buildFollow();calTx();updLine();$("offV").textContent="0.0";alert(C("done"));return}
+  calShow(calN)};
+$("calUndo").onclick=function(){if(calOn&&calN>0){calN--;calT.length=calN;calShow(calN)}};
+$("calExit").onclick=function(){calOn=false;$("calP").style.display="none";curLn=-1;calTx();updLine()};
+$("calReset").onclick=function(){try{localStorage.removeItem("cal"+i)}catch(e){}calOn=false;$("calP").style.display="none";buildFollow();calTx()};
+$("calCopy").onclick=function(){var o={};for(var k=0;k<FILES.length;k++){var v=lsGet("cal"+k,"");if(v)o[k+1]=JSON.parse(v)}var txt=JSON.stringify(o);var t=$("calTx");t.style.display="block";t.value=txt;t.focus();t.select();try{if(navigator.clipboard)navigator.clipboard.writeText(txt)}catch(e){}};
+function pauseAS(){autoScroll=false;_sa++;clearTimeout(window._as);window._as=setTimeout(function(){autoScroll=true},4000)}
+["touchstart","wheel"].forEach(function(ev){document.addEventListener(ev,pauseAS,{passive:true})});
 function lyTogTx(){var h=$("follow").classList.contains("hide");$("lyTog").textContent=h?L("expand"):L("collapse");$("lyTog").setAttribute("aria-expanded",h?"false":"true")}
-$("lyTog").onclick=function(){var f=$("follow"),h=f.classList.toggle("hide");lyTogTx();$("sync").style.display=(h||!followOn)?"none":"";if(!h){autoScroll=true;curLn=-1;updLine()}};
+$("lyTog").onclick=function(){var f=$("follow"),h=f.classList.toggle("hide");lyTogTx();$("sync").style.display=h?"none":"";if(!h){autoScroll=true;curLn=-1;updLine()}};
 var fs=parseInt(lsGet("lyfs","18"),10)||18;
 function setFs(v){fs=Math.max(14,Math.min(30,v));$("follow").style.setProperty("--lyfs",fs+"px");lsSet("lyfs",fs)}
 $("fsM").onclick=function(){setFs(fs-2)};$("fsP").onclick=function(){setFs(fs+2)};setFs(fs);
@@ -332,7 +364,7 @@ function applyLang(){
   [].forEach.call(document.querySelectorAll("[data-a]"),function(el){el.setAttribute("aria-label",L(ARIA[el.getAttribute("data-a")]))});
   $("coverImg").alt=L("alt");$("coverImg").src=COVER[lang];$("bigPlay").setAttribute("aria-label",L("play"));
   [].forEach.call($("langbar").children,function(b){b.className=b.getAttribute("data-l")===lang?"act":""});
-  chipTx();showMode();timerTx();lyTogTx();foTx();buildList();buildFollow();setUI();setMeta();updLine();
+  chipTx();showMode();timerTx();lyTogTx();foTx();calTx();buildList();buildFollow();setUI();setMeta();updLine();
 }
 [].forEach.call($("langbar").children,function(b){b.onclick=function(){lang=b.getAttribute("data-l");lsSet("lang",lang);applyLang()}});
 
