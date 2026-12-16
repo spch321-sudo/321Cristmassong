@@ -1,7 +1,7 @@
 /* 以馬內利 聖誕福音詩歌 — Service Worker
    每次更新內容請把 VER 加一，使用者下次開啟就會自動換成新版。
    音檔不經過 SW（交給瀏覽器直接串流，避免 iOS 拖曳進度問題）。 */
-var VER="2026-12-16.1";
+var VER="2026-12-16.2";
 var CACHE = "immanuel-" + VER;
 var SHELL = ["./", "index.html", "lyrics.js", "lyricsync.js", "i18n.js", "manifest.webmanifest",
   "cover-v2.jpg", "cover-sc-v2.jpg", "cover-en-v2.jpg", "card.html", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png"];
